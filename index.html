@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060b18" />
+  <meta name="description" content="MoneyOS — Personal Finance, Petrol Tracker, Savings Vault, OCR Bill Scanner & Shared Money Circles." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>MoneyOS — Smart Personal & Shared Finance</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Crect x='4' y='4' width='56' height='56' rx='13' fill='none' stroke='%233b82f6' stroke-width='3'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial,sans-serif' font-size='32' font-weight='800' fill='%2322c55e'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Global Boot Loader -->
+  <div id="boot-screen" class="boot-screen">
+    <div class="boot-logo">
+      <div class="brand-mark">₹</div>
+      <div class="boot-title">MoneyOS</div>
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <!-- Auth View (Unauthenticated / Password Recovery) -->
+  <div id="auth-view" class="auth-view hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark">₹</div>
+        <div>
+          <h1 class="auth-title">MoneyOS</h1>
+          <p class="auth-subtitle">Personal &amp; shared finance, built for India.</p>
+        </div>
+      </div>
+
+      <div id="invite-banner" class="invite-banner hidden">
+        <span class="invite-banner-icon">🤝</span>
+        <span>You've been invited to a <strong>Money Circle</strong>. Sign in or create an account to review and join.</span>
+      </div>
+
+      <div id="auth-tabs" class="segmented-control">
+        <button type="button" class="seg-btn active" data-auth-tab="login">Log In</button>
+        <button type="button" class="seg-btn" data-auth-tab="signup">Sign Up</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter password" required />
+        </div>
+        <div id="login-error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="login-submit">Log In</button>
+        <button type="button" class="btn-link" id="show-forgot-btn">Forgot password?</button>
+      </form>
+
+      <!-- Signup Form -->
+      <form id="signup-form" class="auth-form hidden" novalidate>
+        <div class="form-group">
+          <label for="signup-name">Display Name</label>
+          <input id="signup-name" type="text" autocomplete="name" placeholder="e.g. Tanuj" required maxlength="60" />
+        </div>
+        <div class="form-group">
+          <label for="signup-email">Email</label>
+          <input id="signup-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="signup-password">Password</label>
+          <input id="signup-password" type="password" autocomplete="new-password" placeholder="Min. 6 characters" minlength="6" required />
+        </div>
+        <div id="signup-error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="signup-submit">Create Account</button>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form id="forgot-form" class="auth-form hidden" novalidate>
+        <p class="muted-text">Enter your email address and we'll send a password reset link.</p>
+        <div class="form-group">
+          <label for="forgot-email">Email</label>
+          <input id="forgot-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        </div>
+        <div id="forgot-error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="forgot-submit">Send Reset Link</button>
+        <button type="button" class="btn-link" id="back-to-login-btn">Back to Log In</button>
+      </form>
+
+      <!-- Password Recovery Form -->
+      <form id="recovery-form" class="auth-form hidden" novalidate>
+        <p class="muted-text">Set a new password for your MoneyOS account.</p>
+        <div class="form-group">
+          <label for="recovery-password">New Password</label>
+          <input id="recovery-password" type="password" autocomplete="new-password" placeholder="Min. 6 characters" minlength="6" required />
+        </div>
+        <div class="form-group">
+          <label for="recovery-password-confirm">Confirm Password</label>
+          <input id="recovery-password-confirm" type="password" autocomplete="new-password" placeholder="Re-enter password" minlength="6" required />
+        </div>
+        <div id="recovery-error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="recovery-submit">Update Password</button>
+      </form>
+
+      <div class="auth-footnote">
+        <span>Secured with Supabase Auth &amp; Row Level Security</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authenticated App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="header-brand" data-nav="dashboard" role="button" tabindex="0">
+          <div class="brand-mark sm">₹</div>
+          <div class="header-titles">
+            <span class="header-app-name">MoneyOS</span>
+            <span id="header-subtitle" class="header-subtitle">Personal Dashboard</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="btn-open-insights" title="Monthly Insights" aria-label="Monthly Insights">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </button>
+          <button type="button" class="avatar-btn" id="btn-open-profile" title="Profile" aria-label="Profile">
+            <span id="header-avatar-initials">U</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View Container -->
+    <main id="main-content" class="main-content">
+      <!-- Views rendered dynamically by js/app.js -->
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-item active" data-nav="dashboard">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="petrol">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 10h10"/><path d="M1 22h14"/><path d="M13 8h2l3 3v7a2 2 0 0 0 4 0v-6l-3-3"/></svg>
+          <span>Petrol</span>
+        </button>
+        <button type="button" class="nav-item nav-scan" data-nav="scanner">
+          <span class="nav-scan-bubble">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+          </span>
+          <span>Scan</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="vault">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg>
+          <span>Vault</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="circles">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Circles</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Reusable Modal Overlay -->
+  <div id="modal-root" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet" id="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2 id="modal-title" class="modal-title">Modal</h2>
+        <button type="button" class="icon-btn sm" id="modal-close-btn" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Tesseract.js v5 CDN (loaded for client-side Bill OCR) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+
+  <!-- MoneyOS App Scripts -->
+  <script src="./js/config.js"></script>
+  <script src="./js/supabase.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
